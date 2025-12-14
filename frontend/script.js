@@ -1,6 +1,5 @@
 class PhoneRegistration {
     constructor() {
-        
         this.apiBaseUrl = 'http://localhost:3000';
         this.init();
     }
@@ -16,13 +15,19 @@ class PhoneRegistration {
 
         const phoneInput = document.getElementById('phone');
         phoneInput.addEventListener('input', (e) => this.validatePhoneInput(e));
+        
+        
+        const calculateBtn = document.getElementById('calculateBtn');
+        if (calculateBtn) {
+            calculateBtn.addEventListener('click', () => this.calculateValidNumbers());
+        }
     }
 
     validatePhoneInput(e) {
         let value = e.target.value;
-        //only num
+        
         value = value.replace(/[^\d]/g, '');
-        // Max 6 
+        
         value = value.substring(0, 6);
         e.target.value = value;
     }
@@ -34,7 +39,6 @@ class PhoneRegistration {
         const originalText = submitBtn.textContent;
 
         try {
-            
             submitBtn.disabled = true;
             submitBtn.textContent = 'Doğrulanıyor...';
             submitBtn.classList.add('loading');
@@ -45,7 +49,6 @@ class PhoneRegistration {
                 phone: document.getElementById('phone').value
             };
 
-            
             if (!this.validateForm(formData)) {
                 return;
             }
@@ -57,7 +60,6 @@ class PhoneRegistration {
             this.showMessage(error.message || 'Bir hata oluştu. Lütfen tekrar deneyin.', 'error');
             console.error('API Error:', error);
         } finally {
-            
             submitBtn.disabled = false;
             submitBtn.textContent = originalText;
             submitBtn.classList.remove('loading');
@@ -117,7 +119,7 @@ class PhoneRegistration {
         if (response.status === 'accepted') {
             this.showMessage(response.message, 'success');
             this.clearForm();
-            this.loadRecentRegistrations(); 
+            this.loadRecentRegistrations();
         } else {
             this.showMessage(response.message, 'error');
         }
@@ -128,7 +130,6 @@ class PhoneRegistration {
         messageDiv.textContent = message;
         messageDiv.className = `message ${type}`;
 
-        
         setTimeout(() => {
             messageDiv.textContent = '';
             messageDiv.className = 'message';
@@ -175,6 +176,65 @@ class PhoneRegistration {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    
+    async calculateValidNumbers() {
+        const loadingDiv = document.getElementById('calculateLoading');
+        const resultDiv = document.getElementById('countResult');
+        const calculateBtn = document.getElementById('calculateBtn');
+
+        try {
+            
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            calculateBtn.disabled = true;
+            calculateBtn.textContent = 'Hesaplanıyor...';
+
+            
+            const response = await this.makeApiCall('/phone/count', 'GET');
+
+            
+            document.getElementById('totalCount').textContent = 
+                response.totalValidNumbers.toLocaleString('tr-TR');
+            
+            
+            document.getElementById('countMessage').textContent = response.message;
+
+            
+            const numbersGrid = document.getElementById('validNumbersList');
+            numbersGrid.innerHTML = '';
+            
+            const numbersToShow = response.validNumbers.slice(0, 50);
+            numbersToShow.forEach(number => {
+                const span = document.createElement('span');
+                span.className = 'valid-number-item';
+                span.textContent = number;
+                span.title = 'Click to use this number';
+                span.onclick = () => {
+                    
+                    document.getElementById('phone').value = number;
+                    
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    
+                    this.showMessage(`Phone number ${number} filled in the form!`, 'success');
+                };
+                numbersGrid.appendChild(span);
+            });
+
+            
+            loadingDiv.style.display = 'none';
+            resultDiv.style.display = 'block';
+
+        } catch (error) {
+            console.error('Calculate error:', error);
+            this.showMessage('Failed to calculate valid numbers: ' + error.message, 'error');
+            loadingDiv.style.display = 'none';
+        } finally {
+            
+            calculateBtn.disabled = false;
+            calculateBtn.textContent = 'Geçerli Numaraları Hesapla';
+        }
     }
 }
 

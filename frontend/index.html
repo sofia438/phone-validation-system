@@ -9,6 +9,8 @@
 <body>
     <div class="container">
         <h1>Telefon Numarası Doğrulama</h1>
+        
+        
         <form id="registrationForm">
             <div class="form-group">
                 <label for="name">Ad Soyad:</label>
@@ -32,6 +34,37 @@
         <div id="message" class="message"></div>
         
         
+        <div class="valid-count-section">
+            <h2>📊 Valid Phone Numbers count</h2>
+            <p class="info-text">
+                Calculate how many phone numbers in total (000000-999999) are valid according to the town rules.
+            </p>
+            
+            <button type="button" id="calculateBtn" class="calculate-btn">
+                Calculate Valid Numbers
+            </button>
+            
+            <div id="countResult" class="count-result" style="display: none;">
+                <div class="count-display">
+                    <span class="count-label">Total Valid Numbers:</span>
+                    <span id="totalCount" class="count-number">0</span>
+                </div>
+                <div class="count-message" id="countMessage"></div>
+                
+                
+                <div class="sample-numbers">
+                    <h3>Sample Valid Numbers (First 50):</h3>
+                    <div id="validNumbersList" class="numbers-grid"></div>
+                </div>
+            </div>
+            
+            <div id="calculateLoading" class="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Calculating all valid numbers from 000000 to 999999...</p>
+            </div>
+        </div>
+        
+        
         <div id="registrationsTable" class="registrations-table" style="display: none;">
             <h2>Son Kayıtlar</h2>
             <table id="registrationsList">
@@ -40,7 +73,7 @@
                         <th>Ad Soyad</th>
                         <th>E-posta</th>
                         <th>Telefon</th>
-                        <th>Kayit Tarihi</th>
+                        <th>Kayıt Tarihi</th>
                     </tr>
                 </thead>
                 <tbody></tbody>
